@@ -42,8 +42,14 @@ import ServiceManagement
     /// Used by the automatic build to photograph the real app doing each thing.
     private func tour() {
         let p = pet!; func at(_ s: Double, _ f: @escaping () -> Void) { DispatchQueue.main.asyncAfter(deadline: .now() + s, execute: f) }
-        at(3) { p.climb() }; at(11) { p.cheeky() }; at(21) { p.hopDown() }; at(25) { p.nap() }; at(29) { p.startStudy() }
-        at(36) { Settings.shared.setDistracting("com.apple.TextEdit", true); NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.TextEdit").first?.activate() }
+        at(3) { p.climb() }; at(11) { p.cheeky() }; at(20.5) { p.hopDown() }
+        // Pick him up, carry him and let go, exactly as a hand would.
+        func warp(_ q: CGPoint) { CGWarpMouseCursorPosition(CGPoint(x: q.x, y: Desktop.topOfMain - q.y)) }
+        var hand = CGPoint.zero
+        at(24) { hand = CGPoint(x: p.feet.x, y: p.feet.y + 40); warp(hand) }; at(24.3) { p.pressed() }
+        for k in 1...10 { at(24.3 + Double(k) * 0.12) { warp(CGPoint(x: hand.x - CGFloat(k) * 12, y: hand.y + CGFloat(k) * 34)); p.dragged() } }
+        at(27) { p.released() }; at(30) { p.pressed(); p.released() }; at(33) { p.nap() }; at(36) { p.startStudy() }
+        at(41) { Settings.shared.setDistracting("com.apple.TextEdit", true); NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.TextEdit").first?.activate() }
     }
 }
 /// A menu item that simply runs a closure.

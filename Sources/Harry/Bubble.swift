@@ -30,15 +30,16 @@ struct BubbleView: View {
 }
 
 @MainActor final class Bubble {
-    private let panel: NSPanel, host = NSHostingView(rootView: BubbleView(text: "", replies: []))
+    private let panel: NSPanel, host = NSHostingController(rootView: BubbleView(text: "", replies: []))
     private var gone: Timer?
     var visible: Bool { panel.isVisible }
     init() {
-        panel = Overlay.make(size: CGSize(width: 240, height: 60)); panel.contentView = host; panel.ignoresMouseEvents = true
+        panel = Overlay.make(size: CGSize(width: 240, height: 60)); host.sizingOptions = []; panel.contentView = host.view; panel.ignoresMouseEvents = true
     }
     func say(_ text: String, for seconds: TimeInterval = 4, replies: [Reply] = []) {
         host.rootView = BubbleView(text: text, replies: replies); panel.ignoresMouseEvents = replies.isEmpty
-        host.layoutSubtreeIfNeeded(); panel.setContentSize(host.fittingSize); panel.orderFrontRegardless()
+        // Measured at its real width, so the panel is exactly as tall as the words. It stays invisible until it is above his head.
+        let z = host.sizeThatFits(in: CGSize(width: 236, height: 600)); panel.setContentSize(CGSize(width: z.width.rounded(.up), height: z.height.rounded(.up))); panel.alphaValue = 0; panel.orderFrontRegardless()
         gone?.invalidate(); gone = Timer.scheduledTimer(withTimeInterval: seconds, repeats: false) { [weak self] _ in MainActor.assumeIsolated { self?.hide() } }
     }
     func hide() { gone?.invalidate(); panel.orderOut(nil) }
@@ -47,7 +48,7 @@ struct BubbleView: View {
         guard panel.isVisible else { return }
         let z = panel.frame.size; var o = CGPoint(x: head.x - z.width / 2, y: head.y + 4)
         if o.y + z.height > area.maxY { o.y = area.maxY - z.height; o.x = head.x + petWidth * 0.55; if o.x + z.width > area.maxX { o.x = head.x - petWidth * 0.55 - z.width } }
-        o.x = min(max(o.x, area.minX + 4), area.maxX - z.width - 4); panel.setFrameOrigin(o)
+        o.x = min(max(o.x, area.minX + 4), area.maxX - z.width - 4); panel.setFrameOrigin(o); panel.alphaValue = 1
     }
 }
 
