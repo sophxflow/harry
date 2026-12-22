@@ -53,9 +53,9 @@ import ServiceManagement
         at(3.5) { p.go(to: p.feet.x - 150) }; at(8) { p.climb() }
         glide(24, 1.6, to: chest); at(26) { p.pressed() }
         glide(26.2, 2.6, to: { CGPoint(x: p.feet.x + 330, y: p.feet.y + 170) }, each: { p.dragged() }); at(29.4) { p.released() }
-        glide(31, 1, to: chest)                                     // real clicks arrive here from scripts/act.swift
-        glide(41.5, 1, to: { CGPoint(x: p.feet.x - 330, y: p.feet.y + 260) })
-        at(43) { p.cheeky() }; at(53) { p.nap() }; at(58) { p.startStudy() }
+        Timer.scheduledTimer(withTimeInterval: 0.2, repeats: true) { _ in MainActor.assumeIsolated { let c = chest(); try? "\(Double(c.x)) \(Double(Desktop.topOfMain - c.y))".write(toFile: "/tmp/chest", atomically: true, encoding: .utf8) } }
+        glide(42, 1, to: { CGPoint(x: p.feet.x - 330, y: p.feet.y + 260) })
+        at(43.5) { p.cheeky() }; at(53.5) { p.nap() }; at(58) { p.startStudy() }
         at(65) { NSWorkspace.shared.open(URL(fileURLWithPath: "/System/Applications/Chess.app")) }
     }
     /// Used by the automatic build to photograph the real app doing each thing.

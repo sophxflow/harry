@@ -15,6 +15,9 @@ func find(_ text: String) -> CGPoint? {
 }
 let a = Array(CommandLine.arguments.dropFirst()); print("trusted", AXIsProcessTrusted())
 switch a[0] {
+case "pet", "menu":   // Harry tells the film crew where he is
+    let v = (try! String(contentsOfFile: "/tmp/chest", encoding: .utf8)).split(separator: " ").map { Double($0)! }, p = CGPoint(x: v[0], y: v[1]); print("harry at", p, "pointer", here()); glide(p, 0.8); usleep(250000)
+    let r = a[0] == "menu"; post(r ? .rightMouseDown : .leftMouseDown, p, r ? .right : .left); usleep(70000); post(r ? .rightMouseUp : .leftMouseUp, p, r ? .right : .left)
 case "click": post(.leftMouseDown, here()); usleep(70000); post(.leftMouseUp, here())
 case "right": post(.rightMouseDown, here(), .right); usleep(70000); post(.rightMouseUp, here(), .right)
 case "escape": for d in [true, false] { CGEvent(keyboardEventSource: nil, virtualKey: 53, keyDown: d)?.post(tap: .cghidEventTap); usleep(40000) }
