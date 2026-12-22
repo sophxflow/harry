@@ -50,12 +50,13 @@ import ServiceManagement
             for i in 1...n { at(s + Double(i) / 30) { let u = CGFloat(i) / CGFloat(n), e = u * u * (3 - 2 * u); warp(CGPoint(x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e)); each() } }
         }
         let chest: () -> CGPoint = { CGPoint(x: p.feet.x, y: p.feet.y + 45) }
-        at(4) { p.go(to: p.feet.x - 260) }; at(12) { p.climb() }
-        glide(26, 1.6, to: chest); at(28) { p.pressed() }
-        glide(28.2, 2.6, to: { CGPoint(x: p.feet.x + 330, y: p.feet.y + 170) }, each: { p.dragged() }); at(31.4) { p.released() }
-        glide(33, 1, to: chest); at(34.4) { p.pressed(); p.released() }; at(35.6) { p.pressed(); p.released() }
-        glide(37.5, 1, to: { CGPoint(x: p.feet.x + 260, y: p.feet.y + 210) })
-        at(39) { p.cheeky() }; at(49) { p.nap() }; at(55) { p.startStudy() }
+        at(3.5) { p.go(to: p.feet.x - 150) }; at(8) { p.climb() }
+        glide(24, 1.6, to: chest); at(26) { p.pressed() }
+        glide(26.2, 2.6, to: { CGPoint(x: p.feet.x + 330, y: p.feet.y + 170) }, each: { p.dragged() }); at(29.4) { p.released() }
+        glide(31, 1, to: chest)                                     // real clicks arrive here from scripts/act.swift
+        glide(41.5, 1, to: { CGPoint(x: p.feet.x - 330, y: p.feet.y + 260) })
+        at(43) { p.cheeky() }; at(53) { p.nap() }; at(58) { p.startStudy() }
+        at(65) { NSWorkspace.shared.open(URL(fileURLWithPath: "/System/Applications/Chess.app")) }
     }
     /// Used by the automatic build to photograph the real app doing each thing.
     private func tour() {

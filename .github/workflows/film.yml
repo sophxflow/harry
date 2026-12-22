@@ -8,17 +8,18 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-      - run: ./scripts/build.sh && swiftc -o /tmp/stage scripts/stage.swift && mkdir -p film
+      - run: ./scripts/build.sh && swiftc -o /tmp/stage scripts/stage.swift && swiftc -o /tmp/act scripts/act.swift && mkdir -p film
       - name: Demo
         run: |
           killall TextEdit Terminal 2>/dev/null || true
           /tmp/stage $PWD/scripts/wallpaper.png; sleep 2
           system_profiler SPDisplaysDataType | grep -i resolution || true
-          (screencapture -v -C -V 74 film/demo.mov; echo "rec $?") & R=$!
+          (screencapture -v -C -V 84 film/demo.mov; echo "rec $?") & R=$!
           sleep 2; /tmp/stage $PWD/scripts/wallpaper.png notes & S=$!
-          sleep 1; dist/Harry.app/Contents/MacOS/Harry --film & P=$!
-          python3 -c "import time; print('app', time.time())" | tee film/times.txt
-          for i in $(seq 1 62); do sleep 1; [ $((i%4)) = 0 ] && screencapture -x -C -t jpg film/d$(printf %02d $i).jpg; [ $i = 60 ] && open -a Chess; done || true
+          sleep 1; T0=$(python3 -c "import time;print(time.time())"); dist/Harry.app/Contents/MacOS/Harry --film & P=$!
+          upto() { python3 -c "import time;time.sleep(max(0,$T0+$1-time.time()))"; }
+          upto 33; /tmp/act click; upto 34.4; /tmp/act click; upto 37; /tmp/act right; upto 40.6; /tmp/act escape
+          upto 70; /tmp/act on "Back to work"; upto 76
           wait $R || true; kill $P $S || true; killall Chess || true; ls -la film
       - name: Install, for real, with the security checks on
         if: always()
@@ -26,14 +27,17 @@ jobs:
           sudo spctl --global-enable || sudo spctl --master-enable || true; spctl --status || true
           cd ~/Downloads && rm -rf * && curl -sL -o Harry.zip https://github.com/sophxflow/harry/releases/download/latest/Harry.zip
           Q="0083;$(printf %x $(date +%s));Safari;$(uuidgen)"; F=$GITHUB_WORKSPACE/film; shot() { screencapture -x -t png $F/$1.png; }
-          (screencapture -v -C -V 60 $F/install.mov; echo "rec $?") & R=$!
+          xattr -w com.apple.quarantine "$Q" Harry.zip
+          (screencapture -v -C -V 95 $F/install.mov; echo "rec $?") & R=$!
           sleep 2; open ~/Downloads; sleep 4; shot i1
-          ditto -x -k Harry.zip . ; sleep 3; shot i2
-          mv Harry.app /Applications/; xattr -rw com.apple.quarantine "$Q" /Applications/Harry.app; osascript -e 'tell application "Finder" to close windows' & sleep 1
-          open -R /Applications/Harry.app; sleep 5; shot i3
-          (open /Applications/Harry.app || true) & sleep 9; shot i4
-          killall CoreServicesUIAgent || true; sleep 1
-          open "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Security"; sleep 9; shot i5; sleep 4; shot i6
+          /tmp/act twice Harry.zip || true; sleep 5; [ -d Harry.app ] || { echo FALLBACK unzip; ditto -x -k Harry.zip .; xattr -rw com.apple.quarantine "$Q" Harry.app; sleep 3; }; shot i2
+          /tmp/act drag Harry Applications || true; sleep 5; [ -d /Applications/Harry.app ] || { echo FALLBACK move; mv Harry.app /Applications/; }
+          xattr -p com.apple.quarantine /Applications/Harry.app || true
+          /tmp/act on Applications || true; sleep 2; open -R /Applications/Harry.app; sleep 5; shot i3
+          /tmp/act twice Harry || true; sleep 8; shot i4
+          /tmp/act on Done || true; sleep 2; shot i5
+          open "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Security"; sleep 9; shot i6
+          /tmp/act on "Open Anyway" || true; sleep 5; shot i7; sleep 3; /tmp/act on "Open Anyway" || true; sleep 5; shot i8
           wait $R || true; ls -la $F
       - name: Hand over the footage
         if: always()
