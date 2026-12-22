@@ -96,7 +96,7 @@ enum Bit: Equatable { case none, blink, twitch, look, sniff, yawn, wag, bark, no
         if stance == .cheeky { paintCheeky(c); return }
         if stance != .leap { art.draw("sCast", c, boil: boil) }
         about(c, 157, 212, turn: lean, sx: sx, sy: sy) {
-            let leg: (String, Bool) -> String = { part, near in
+            let leg: (String, Bool) -> String = { [self] part, near in
                 let side = near ? "Near" : "Far"
                 switch stance { case .walk, .run: return "walk\(part)\(side)\((step % 8 + 8) % 8)"; case .leap: return "jump\(part)\(side)"; default: return "stand\(part)\(side)" }
             }
