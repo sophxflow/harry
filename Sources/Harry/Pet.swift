@@ -180,9 +180,11 @@ final class PetView: NSView {
 
     // MARK: what he feels like doing
 
+    var directed = false                                          // true only while being filmed
     private func think() {
         if painter.stance == .desk { if painter.bit == .none, Int.random(in: 0..<45) == 0 { let small: [Bit] = [.page, .nod, .twitch, .page]; painter.play(small.randomElement()!, 18) }; return }
         if goal != nil || painter.stance == .cheeky || painter.bit == .bark || painter.bit == .puppy { return }
+        if directed { return }
         if painter.stance == .sleep { if Desktop.secondsIdle() < 1, wait <= 0, prefs.roam { painter.stance = .sit; painter.play(.yawn, 28); wait = 40 }; wait -= 1; return }
         if prefs.follow, abs(NSEvent.mouseLocation.x - feet.x) > 130 * max(1, scale * 3), Desktop.screen(at: NSEvent.mouseLocation) == Desktop.screen(at: feet) { go(to: NSEvent.mouseLocation.x + (NSEvent.mouseLocation.x < feet.x ? 60 : -60), run: abs(NSEvent.mouseLocation.x - feet.x) > 420); return }
         wait -= 1; guard wait <= 0 else { return }

@@ -11,6 +11,7 @@ import ServiceManagement
         let m = NSMenu(); m.delegate = self; item.menu = m
         pet.changed = { [weak self] in guard let self else { return }; let f = self.pet.focus; let t = f.phase == .ready ? "" : " " + Pet.text(f.left(Date())); if self.item.button?.title != t { self.item.button?.title = t } }
         if CommandLine.arguments.contains("--tour") { tour() }
+        if CommandLine.arguments.contains("--film") { film() }
     }
     func menuNeedsUpdate(_ menu: NSMenu) { menu.removeAllItems(); for i in build().items { i.menu?.removeItem(i); menu.addItem(i) } }
 
@@ -38,6 +39,23 @@ import ServiceManagement
         add(m, "Open the artwork folder") { NSWorkspace.shared.open(Art.folder) }
         add(m, "Quit Harry") { NSApp.terminate(nil) }
         return m
+    }
+    /// The filmed demo. The pointer is moved for real; what follows is the app's own behaviour.
+    private func film() {
+        let p = pet!; p.directed = true; p.painter.stance = .sit; Settings.shared.apps = false
+        func at(_ s: Double, _ f: @escaping () -> Void) { DispatchQueue.main.asyncAfter(deadline: .now() + s, execute: f) }
+        func warp(_ q: CGPoint) { CGWarpMouseCursorPosition(CGPoint(x: q.x, y: Desktop.topOfMain - q.y)) }
+        func glide(_ s: Double, _ d: Double, to: @escaping () -> CGPoint, each: @escaping () -> Void = {}) {
+            var a = CGPoint.zero, b = CGPoint.zero; at(s) { a = NSEvent.mouseLocation; b = to() }; let n = Int(d * 30)
+            for i in 1...n { at(s + Double(i) / 30) { let u = CGFloat(i) / CGFloat(n), e = u * u * (3 - 2 * u); warp(CGPoint(x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e)); each() } }
+        }
+        let chest: () -> CGPoint = { CGPoint(x: p.feet.x, y: p.feet.y + 45) }
+        at(4) { p.go(to: p.feet.x - 260) }; at(12) { p.climb() }
+        glide(26, 1.6, to: chest); at(28) { p.pressed() }
+        glide(28.2, 2.6, to: { CGPoint(x: p.feet.x + 330, y: p.feet.y + 170) }, each: { p.dragged() }); at(31.4) { p.released() }
+        glide(33, 1, to: chest); at(34.4) { p.pressed(); p.released() }; at(35.6) { p.pressed(); p.released() }
+        glide(37.5, 1, to: { CGPoint(x: p.feet.x + 260, y: p.feet.y + 210) })
+        at(39) { p.cheeky() }; at(49) { p.nap() }; at(55) { p.startStudy() }
     }
     /// Used by the automatic build to photograph the real app doing each thing.
     private func tour() {
