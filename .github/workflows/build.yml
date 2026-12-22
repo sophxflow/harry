@@ -13,7 +13,7 @@ jobs:
       - name: Try the real app and measure it
         run: |
           mkdir -p shots; open -a TextEdit README.md || true; sleep 4
-          osascript -e 'tell application "TextEdit" to set bounds of front window to {120, 330, 640, 600}' || true
+          swiftc -o /tmp/testwindow scripts/testwindow.swift; /tmp/testwindow & sleep 2
           dist/Harry.app/Contents/MacOS/Harry --tour & P=$!
           for i in $(seq -w 1 22); do sleep 2; kill -0 $P; screencapture -x -t jpg shots/$i.jpg || true; sips -Z 1100 shots/$i.jpg >/dev/null || true; ps -o %cpu=,rss= -p $P | tee -a shots/usage.txt; done
           kill $P

@@ -42,7 +42,7 @@ import ServiceManagement
     /// Used by the automatic build to photograph the real app doing each thing.
     private func tour() {
         let p = pet!; func at(_ s: Double, _ f: @escaping () -> Void) { DispatchQueue.main.asyncAfter(deadline: .now() + s, execute: f) }
-        at(3) { p.climb() }; at(11) { p.cheeky() }; at(20.5) { p.hopDown() }
+        at(2.5) { p.climb() }
         // Pick him up, carry him and let go, exactly as a hand would.
         func warp(_ q: CGPoint) { CGWarpMouseCursorPosition(CGPoint(x: q.x, y: Desktop.topOfMain - q.y)) }
         var hand = CGPoint.zero

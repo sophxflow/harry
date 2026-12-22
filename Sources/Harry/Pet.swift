@@ -73,7 +73,7 @@ final class PetView: NSView {
         let mouse = NSEvent.mouseLocation, over = body.contains(mouse); if grab == nil, panel.ignoresMouseEvents == over { panel.ignoresMouseEvents = !over }
         let mid = CGPoint(x: feet.x, y: feet.y + petHeight * 0.7), dx = mouse.x - mid.x, dy = mouse.y - mid.y, far = hypot(dx, dy)
         painter.gaze = far < 700 ? CGPoint(x: max(-1, min(1, dx / 260)), y: max(-1, min(1, dy / 260))) : .zero
-        let tall: CGFloat = painter.stance == .desk ? 430 : painter.stance == .sleep ? 170 : painter.stance == .sit || painter.stance == .held ? 355 : 315
+        let tall: CGFloat = painter.stance == .desk ? 430 : painter.stance == .sleep ? 170 : painter.stance == .cheeky ? 372 : painter.stance == .sit || painter.stance == .held ? 355 : 315
         bubble.follow(head: CGPoint(x: feet.x, y: feet.y + tall * s), petWidth: 300 * s, on: Desktop.screen(at: feet).visibleFrame)
     }
     /// The part of the panel that is really Harry. Clicks anywhere else go to whatever is behind.
