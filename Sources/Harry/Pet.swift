@@ -198,6 +198,12 @@ final class PetView: NSView {
     private func climbable() -> [Ledge] { ledges.filter { $0 != ledge && $0.window != nil && $0.window != ledge.window && $0.y - feet.y < 620 && feet.x > $0.x0 - 260 && feet.x < $0.x1 + 260 } }
     private func settleUpThere() { painter.stance = .sit; wait = 90; if Date().timeIntervalSince(lastRemark) > 90 { lastRemark = Date(); say(Lines.climb) } }
     func hopDown() { look(); let f = ledges[0]; guard ledge.window != nil else { return }; let x = abs(feet.x - ledge.x0) < abs(ledge.x1 - feet.x) ? ledge.x0 - halfWidth * 1.3 : ledge.x1 + halfWidth * 1.3; jump(to: f, at: x) }
+    /// Trots to the widest window top he can reach and leaps onto it.
+    func climb() {
+        guard !study else { return }; look()
+        guard let l = ledges.filter({ $0.window != nil && $0.window != ledge.window && $0.y - feet.y < 900 }).max(by: { $0.width < $1.width }) else { say(["There's nothing to climb. Open a window for me?"]); return }
+        let x = min(max(feet.x, l.x0 + halfWidth), l.x1 - halfWidth); painter.stance = .stand; go(to: x, run: true) { [weak self] in self?.jump(to: l, at: x) { [weak self] in self?.settleUpThere() } }
+    }
     func nap() { goal = nil; arrive = nil; if painter.stance != .desk { painter.stance = .sleep; wait = 60 } }
     func come() { guard !study else { return }; painter.stance = .stand; let x = NSEvent.mouseLocation.x; go(to: x, run: true) { [weak self] in self?.painter.stance = .sit; self?.painter.play(.wag, 26) } }
     func say(_ lines: [String], _ seconds: TimeInterval = 4) { if let l = lines.randomElement() { bubble.say(l, for: seconds) } }

@@ -26,7 +26,7 @@ import ServiceManagement
         }
         let len = sub(m, "Session length"); for n in [10, 15, 25, 30, 45, 60] { add(len, "\(n) minutes", on: s.study == n) { s.study = n; p.applyLengths() } }
         m.addItem(.separator())
-        add(m, "Come here, Harry") { p.come() }; add(m, "Hop down") { p.hopDown() }; add(m, "Have a nap") { p.nap() }; if s.cheeky { add(m, "Be cheeky") { p.cheeky() } }
+        add(m, "Come here, Harry") { p.come() }; add(m, "Climb on a window") { p.climb() }; add(m, "Hop down") { p.hopDown() }; add(m, "Have a nap") { p.nap() }; if s.cheeky { add(m, "Be cheeky") { p.cheeky() } }
         m.addItem(.separator())
         add(m, "Wander about", on: s.roam) { s.roam.toggle() }; add(m, "Follow my cursor", on: s.follow) { s.follow.toggle() }; add(m, "React to my apps", on: s.apps) { s.apps.toggle() }; add(m, "Cheeky moments", on: s.cheeky) { s.cheeky.toggle() }; add(m, "Bark out loud", on: s.sound) { s.sound.toggle() }
         let size = sub(m, "Size"); for (n, v) in [("Tiny", 0.21), ("Small", 0.3), ("Medium", 0.42), ("Large", 0.58)] { add(size, n, on: abs(s.scale - v) < 0.01) { s.scale = v; p.resize() } }
@@ -42,7 +42,8 @@ import ServiceManagement
     /// Used by the automatic build to photograph the real app doing each thing.
     private func tour() {
         let p = pet!; func at(_ s: Double, _ f: @escaping () -> Void) { DispatchQueue.main.asyncAfter(deadline: .now() + s, execute: f) }
-        at(3) { p.go(to: p.feet.x - 420) }; at(9) { p.go(to: 200, run: true) }; at(14) { p.cheeky() }; at(18) { p.startStudy() }
+        at(3) { p.climb() }; at(11) { p.cheeky() }; at(21) { p.hopDown() }; at(25) { p.nap() }; at(29) { p.startStudy() }
+        at(36) { Settings.shared.setDistracting("com.apple.TextEdit", true); NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.TextEdit").first?.activate() }
     }
 }
 /// A menu item that simply runs a closure.

@@ -14,11 +14,17 @@ jobs:
         run: |
           mkdir -p shots; open -a TextEdit README.md || true; sleep 3
           dist/Harry.app/Contents/MacOS/Harry --tour & P=$!
-          for i in 1 2 3 4 5 6 7 8; do sleep 3; kill -0 $P; screencapture -x shots/$i.png || true; ps -o %cpu=,rss= -p $P | tee -a shots/usage.txt; done
+          for i in $(seq -w 1 22); do sleep 2; kill -0 $P; screencapture -x -t jpg shots/$i.jpg || true; sips -Z 1100 shots/$i.jpg >/dev/null || true; ps -o %cpu=,rss= -p $P | tee -a shots/usage.txt; done
           kill $P
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "shots-${{ matrix.os }}", path: shots }
+      - name: Keep the photographs on their own branch
+        if: always()
+        run: |
+          B="shots-${{ matrix.os }}"; T=$(mktemp -d); cp -R shots/. $T/ || true; cd $T; git init -q -b $B; git add -A
+          git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm shots
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" $B
       - name: Publish the download
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
