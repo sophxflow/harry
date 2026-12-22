@@ -2,9 +2,9 @@
 # Builds Harry.app into ./dist. Needs only Apple's free command line tools.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-swift build -c release --arch arm64
+for A in arm64 x86_64; do swift build -c release --arch $A; done
 APP=dist/Harry.app; rm -rf dist; mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp "$(swift build -c release --arch arm64 --show-bin-path)/Harry" "$APP/Contents/MacOS/Harry"
+lipo -create -output "$APP/Contents/MacOS/Harry" $(for A in arm64 x86_64; do echo "$(swift build -c release --arch $A --show-bin-path)/Harry"; done)
 cp -R Resources/Art Resources/layout.json "$APP/Contents/Resources/"
 sips -z 512 512 Resources/icon.png --out dist/i.png >/dev/null; mkdir dist/I.iconset
 for s in 16 32 128 256 512; do sips -z $s $s dist/i.png --out dist/I.iconset/icon_${s}x${s}.png >/dev/null; done

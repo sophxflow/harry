@@ -1,6 +1,6 @@
 # Harry
 
-A small, old, grey border terrier who lives on your Mac's desktop. Needs macOS 15 and Apple silicon.
+A small, old, grey border terrier who lives on your Mac's desktop. Needs macOS 15 or later; works on Apple and Intel Macs.
 
 ## Installing
 1. Download `Harry.zip` from Releases and open it. Drag **Harry** into **Applications**.
