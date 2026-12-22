@@ -21,7 +21,7 @@ case "pet", "menu":   // Harry tells the film crew where he is
 case "click": post(.leftMouseDown, here()); usleep(70000); post(.leftMouseUp, here())
 case "right": post(.rightMouseDown, here(), .right); usleep(70000); post(.rightMouseUp, here(), .right)
 case "escape": for d in [true, false] { CGEvent(keyboardEventSource: nil, virtualKey: 53, keyDown: d)?.post(tap: .cghidEventTap); usleep(40000) }
-case "on", "twice", "hover": guard let p = find(a[1]) else { exit(1) }; glide(p); usleep(350000); if a[0] == "hover" { break }
+case "on", "twice", "hover": var q = find(a[1]); for _ in 0..<12 where q == nil { usleep(700000); q = find(a[1]) }; guard let p = q else { exit(1) }; glide(p); usleep(350000); if a[0] == "hover" { break }
     post(.leftMouseDown, p); usleep(60000); post(.leftMouseUp, p); if a[0] == "twice" { usleep(90000); post(.leftMouseDown, p, .left, 2); usleep(60000); post(.leftMouseUp, p, .left, 2) }
 case "drag": guard let p = find(a[1]), let q = find(a[2]) else { exit(1) }; glide(p); usleep(300000); post(.leftMouseDown, p); usleep(400000); glide(q, 1.6, .leftMouseDragged); usleep(700000); post(.leftMouseUp, q)
 default: break

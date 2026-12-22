@@ -11,16 +11,17 @@ jobs:
       - run: ./scripts/build.sh && swiftc -o /tmp/stage scripts/stage.swift && swiftc -o /tmp/act scripts/act.swift && mkdir -p film
       - name: Demo
         run: |
+          defaults write com.apple.WindowManager EnableStandardClickToShowDesktop -bool false; killall WindowManager || true
           defaults write com.apple.Chess MBCListenForMoves -bool false; defaults write com.apple.Chess MBCSpeakMoves -bool false || true
           killall TextEdit Terminal 2>/dev/null || true
           /tmp/stage $PWD/scripts/wallpaper.png; sleep 2
           system_profiler SPDisplaysDataType | grep -i resolution || true
-          (screencapture -v -C -V 84 film/demo.mov; echo "rec $?") & R=$!
+          (screencapture -v -C -V 90 film/demo.mov; echo "rec $?") & R=$!
           sleep 2; /tmp/stage $PWD/scripts/wallpaper.png notes & S=$!
           sleep 1; T0=$(python3 -c "import time;print(time.time())"); dist/Harry.app/Contents/MacOS/Harry --film & P=$!
           upto() { python3 -c "import time;time.sleep(max(0,$T0+$1-time.time()))"; }
-          upto 31.5; /tmp/act pet; upto 34; /tmp/act pet; upto 37; /tmp/act menu; upto 41; /tmp/act escape
-          upto 70; /tmp/act on "Back to work"; upto 76
+          upto 32.5; /tmp/act pet; upto 34.6; /tmp/act pet; upto 37.4; /tmp/act menu; sleep 1; screencapture -x film/menu.png; upto 41.5; /tmp/act escape
+          upto 70; /tmp/act on "Back to work"; upto 80
           wait $R || true; kill $P $S || true; killall Chess || true; ls -la film
       - name: Hand over the footage
         if: always()

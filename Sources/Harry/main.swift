@@ -3,12 +3,14 @@ import HarryCore
 import ServiceManagement
 
 @MainActor final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
-    private var pet: Pet!, item: NSStatusItem!
+    private var pet: Pet!, item: NSStatusItem!, opensAtLogin = false
+    /// macOS can take seconds to answer this, so it is asked in the background and never while a menu opens.
+    private func refreshLogin() { Task.detached { let on = SMAppService.mainApp.status == .enabled; await MainActor.run { [weak self] in self?.opensAtLogin = on } } }
     func applicationDidFinishLaunching(_ n: Notification) {
         let art = Art(); guard art.isReady else { NSLog("Harry: no artwork found"); NSApp.terminate(nil); return }
         pet = Pet(art: art); pet.makeMenu = { [weak self] in self?.build() ?? NSMenu() }
         item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength); item.button?.image = NSImage(systemSymbolName: "pawprint.fill", accessibilityDescription: "Harry"); item.button?.imagePosition = .imageLeading
-        let m = NSMenu(); m.delegate = self; item.menu = m
+        let m = NSMenu(); m.delegate = self; item.menu = m; refreshLogin()
         pet.changed = { [weak self] in guard let self else { return }; let f = self.pet.focus; let t = f.phase == .ready ? "" : " " + Pet.text(f.left(Date())); if self.item.button?.title != t { self.item.button?.title = t } }
         if CommandLine.arguments.contains("--tour") { tour() }
         if CommandLine.arguments.contains("--film") { film() }
@@ -18,6 +20,7 @@ import ServiceManagement
     private func add(_ m: NSMenu, _ title: String, on: Bool = false, _ act: @escaping () -> Void) { let i = Item(title, act); i.state = on ? .on : .off; m.addItem(i) }
     private func sub(_ m: NSMenu, _ title: String) -> NSMenu { let i = NSMenuItem(title: title, action: nil, keyEquivalent: ""), s = NSMenu(); i.submenu = s; m.addItem(i); return s }
     private func build() -> NSMenu {
+        let began = Date(); defer { if CommandLine.arguments.contains("--film") { print("menu built in", Date().timeIntervalSince(began)); fflush(stdout) } }
         let m = NSMenu(), s = Settings.shared, p = pet!
         switch p.focus.phase {
         case .study: add(m, "Pause studying") { p.pauseStudy() }; add(m, "Finish early") { p.endStudy() }
@@ -34,8 +37,8 @@ import ServiceManagement
         let apps = sub(m, "Distracting while studying")
         for a in NSWorkspace.shared.runningApplications.filter({ $0.activationPolicy == .regular }).sorted(by: { ($0.localizedName ?? "") < ($1.localizedName ?? "") }) { if let id = a.bundleIdentifier { add(apps, a.localizedName ?? id, on: s.distracting(id)) { s.setDistracting(id, !s.distracting(id)) } } }
         m.addItem(.separator())
-        let login = SMAppService.mainApp.status == .enabled
-        add(m, "Open when I log in", on: login) { do { if login { try SMAppService.mainApp.unregister() } else { try SMAppService.mainApp.register() } } catch { p.bubble.say("I couldn't change that. Try moving me to Applications first.") } }
+        let login = opensAtLogin
+        add(m, "Open when I log in", on: login) { do { if login { try SMAppService.mainApp.unregister() } else { try SMAppService.mainApp.register() }; self.opensAtLogin.toggle() } catch { p.bubble.say("I couldn't change that. Try moving me to Applications first.") } }
         add(m, "Open the artwork folder") { NSWorkspace.shared.open(Art.folder) }
         add(m, "Quit Harry") { NSApp.terminate(nil) }
         return m
@@ -54,7 +57,7 @@ import ServiceManagement
         glide(24, 1.6, to: chest); at(26) { p.pressed() }
         glide(26.2, 2.6, to: { CGPoint(x: p.feet.x + 330, y: p.feet.y + 170) }, each: { p.dragged() }); at(29.4) { p.released() }
         Timer.scheduledTimer(withTimeInterval: 0.2, repeats: true) { _ in MainActor.assumeIsolated { let c = chest(); try? "\(Double(c.x)) \(Double(Desktop.topOfMain - c.y))".write(toFile: "/tmp/chest", atomically: true, encoding: .utf8) } }
-        glide(42, 1, to: { CGPoint(x: p.feet.x - 330, y: p.feet.y + 260) })
+        glide(42.2, 1, to: { CGPoint(x: p.feet.x - 330, y: p.feet.y + 260) })
         at(43.5) { p.cheeky() }; at(53.5) { p.nap() }; at(58) { p.startStudy() }
         at(65) { NSWorkspace.shared.open(URL(fileURLWithPath: "/System/Applications/Chess.app")) }
     }
